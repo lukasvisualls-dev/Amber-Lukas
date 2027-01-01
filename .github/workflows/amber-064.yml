@@ -1,0 +1,27 @@
+name: Amber Lukas 0.2.64 • Atualização interna
+on:
+  push:
+    branches: ['publicar/0.2.64']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validar atualização do jogo
+        run: |
+          echo 'b7a7d936daa7de6e9fd68b65a95adc362a8f7c2d858996c4118725b88bf9377c  release/0.2.64/update.bin' | sha256sum -c -
+          unzip -t release/0.2.64/update.bin
+          test "$(unzip -p release/0.2.64/update.bin Amber.version)" = '0.2.64'
+          mkdir out
+          for n in 59 60 61 62 63; do
+            cp release/0.2.64/update.bin "out/Amber-Lukas-0.2.$n-para-0.2.64-Win64.zip"
+          done
+      - name: Publicar somente os pacotes incrementais
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.2.64 out/* --target "$GITHUB_SHA" --title "Amber Lukas 0.2.64 • Recepção, Hordas e Arquivo" --notes-file release/0.2.64/notes.md --latest=false
