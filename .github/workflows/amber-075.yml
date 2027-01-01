@@ -1,0 +1,33 @@
+name: Amber 0.2.75
+on:
+  push:
+    branches: ['publicar/0.2.75*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        working-directory: release/0.2.75
+        run: ./Verify.ps1
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          for n in {59..67}; do cp release/0.2.75/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.75-Win64.zip"; done
+          for n in 68 71 72 73 74; do cp release/0.2.75/partial.zip "out/Amber-Lukas-0.2.$n-para-0.2.75-Win64.zip"; done
+          gh release create v0.2.75 out/* --target "$GITHUB_SHA" --title "Amber Lukas 0.2.75" --notes "Operação Resistência 1: pausa experimental do Amber, opções em português e atalho para retomar configurável. A edição de controles da missão continua no menu original. Atalhos de tela previstos para 16:9." --latest=false
