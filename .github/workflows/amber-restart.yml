@@ -1,0 +1,36 @@
+name: Amber Windows restart check
+on:
+  push:
+    branches: [publish/amber-0.2.59]
+    paths: [.github/workflows/amber-restart.yml]
+permissions: 
+  contents: read
+jobs:
+  restart:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check legacy .NET Framework relay exit reporting
+        shell: powershell
+        run: |
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Diagnostics;
+          using System.Threading;
+          public class RestartTest {
+            public static string Check(bool retain) {
+              int pid;
+              using (var child = Process.Start(new ProcessStartInfo("cmd.exe","/c ping.exe -n 3 127.0.0.1 > nul & exit 0"){UseShellExecute=false,CreateNoWindow=true})) pid=child.Id;
+              using(var relay=Process.GetProcessById(pid)) {
+                var exe = relay.MainModule.FileName;
+                if(relay.HasExited)throw new Exception("early exit");
+                if(retain)GC.KeepAlive(relay.Handle);
+                if(!relay.WaitForExit(15000))throw new Exception("timeout");
+                try{return "Exit code = "+relay.ExitCode;}
+                catch(Exception ex){return ex.Message;}
+              }
+            }
+          }
+          '@
+          Write-Host "Legacy:" ([RestartTest]::Check($false))
+          Write-Host "Retain process handle:" ([RestartTest]::Check($true))
