@@ -1,0 +1,53 @@
+name: Publicar Amber 0.2.59
+on:
+  push:
+    branches: [publish/amber-0.2.59]
+    paths: ['.github/workflows/amber-release.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          name: amber-win64
+          run-id: 53076297882
+          path: dist
+      - name: Conferir os quatro arquivos validados no Windows
+        working-directory: dist
+        run: |
+          test "$(find . -type f | wc -l)" = 4
+          sha256sum --check - <<'SUMS'
+          2e1bf182aed9cb71125d49a2aa08d850358e505c95df671292f28310443672c5  Amber-Lukas-0.2.56-para-0.2.59-Win64.zip
+          2e1bf182aed9cb71125d49a2aa08d850358e505c95df671292f28310443672c5  Amber-Lukas-0.2.58-para-0.2.59-Win64.zip
+          ce1cf51aabc4c1555cfe5fa5169ce13698e41115203d160a2ddc3c9e27818463  Amber-Lukas-0.2.59-Atualizar.exe
+          62762723a838730f5a88d15f91164c1c7d163b60838e893e1f92c74cf0bc7090  Amber-Lukas-0.2.59-Dados-Win64.zip
+          SUMS
+      - name: Publicar a versão do menu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notas.md <<'NOTES'
+          **Atualização para Windows de 0.2.56 ou 0.2.58 pelo menu do jogo**
+
+          1. Na seleção de missão, clique em **Atualizar jogo** e autorize o Windows.
+          2. O atualizador antigo exibirá um aviso de que restaurou a versão anterior. Clique em **OK**. Deixe a janela do assistente 0.2.59 aberta.
+          3. Clique em **Continuar**, autorize o Windows novamente e aguarde o download de 72,4 MB. O assistente confere os arquivos e reabre o jogo.
+          4. Confirme **Versão 0.2.59** no menu. Selecione Português (Brasil) para ver as alterações da missão Arranha-céu.
+
+          **Nesta versão**
+
+          - Abertura em português do Brasil, com 14 falas, legendas e o título PROTOCOLO SUBTERRÂNEO.
+          - LUKAS no indicador de vida e Lucas nos créditos.
+          - SE FUDEU em letras grossas na tela de morte em português.
+          - Conferência dos arquivos instalados e correção da restauração indevida ao reiniciar.
+
+          **Se o assistente não abrir**, feche o jogo e use [Amber-Lukas-0.2.59-Atualizar.exe](https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download/v0.2.59/Amber-Lukas-0.2.59-Atualizar.exe). O assistente também repara uma instalação 0.2.59. Não é preciso desinstalar.
+
+          Os ZIPs são de uso automático. Não os extraia na pasta do jogo. Para instalar em um computador novo, use o [instalador completo 0.2.58](https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download/v0.2.58/Amber-Lukas-0.2.58-Instalador.exe) e atualize pelo menu.
+          NOTES
+          gh release create v0.2.59 --repo "$GITHUB_REPOSITORY" --target 30e6d4e96d1a1e46d314f4051c0a4f13cdbc7ef8 --title "Amber Lukas 0.2.59 • Atualização pelo menu" --notes-file notas.md --latest dist/*
