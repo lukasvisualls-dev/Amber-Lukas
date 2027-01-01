@@ -1,0 +1,44 @@
+name: Amber 0.2.65 - Teste de partida e entrega
+on:
+  push:
+    branches: ['publicar/0.2.65']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: release/0.2.65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir pacotes
+        run: python assemble.py
+      - name: Atualizar a 0.2.63 e entrar no Setor 07
+        shell: powershell
+        run: ./Verify.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: release/0.2.65/out/
+          retention-days: 1
+  publish:
+    needs: test
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: out
+      - name: Publicar atualização
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.2.65 out/* --target "$GITHUB_SHA" --title "Amber Lukas 0.2.65 • Operação Resistência" --notes-file release/0.2.65/notes.md --latest=false
