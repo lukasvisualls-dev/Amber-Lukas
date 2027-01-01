@@ -59,7 +59,8 @@ foreach($v in @('56','58')){
  $next=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes("$root\AmberUpdate-0.2.59.exe"))
  $newtype=$next.GetType("Updater")
  $checked=$next.GetType("InstalledFiles")
- Assert-Amber ($newtype::Decide($m) -eq 'ok') 'no repeated offer'
+ $live=$newtype::Parse("Amber-Lukas-Win64`n0.2.59`n")
+ Assert-Amber ($newtype::Decide($live) -eq 'ok') 'no repeated offer'
  Assert-Amber ($checked::Valid($root)) 'reopened updater integrity'
  [IO.File]::AppendAllText("$root\AceShooter_Data\level6","invalid")
  Assert-Amber (!$checked::Valid($root)) 'modified mission detected'
