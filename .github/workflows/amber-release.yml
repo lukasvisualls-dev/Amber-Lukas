@@ -1,0 +1,47 @@
+name: Publicar Amber 0.2.60
+on:
+  push:
+    branches: [publish/camera-0.2.60]
+    paths: ['.github/workflows/amber-release.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          name: amber-win64
+          run-id: 53078752452
+          path: dist
+      - name: Conferir os cinco arquivos validados no Windows
+        working-directory: dist
+        run: |
+          test "$(find . -type f | wc -l)" = 5
+          sha256sum --check - <<'SUMS'
+          55afe47d4402910ac2fc5d13390c6b816302e19fd782a2d29e6e26f5b82df428  Amber-Lukas-0.2.56-para-0.2.60-Win64.zip
+          55afe47d4402910ac2fc5d13390c6b816302e19fd782a2d29e6e26f5b82df428  Amber-Lukas-0.2.58-para-0.2.60-Win64.zip
+          4c2da9f81ee10b19767850dc410f7504b54eaed925ec9fc9c6eaa2d761fb2a74  Amber-Lukas-0.2.59-para-0.2.60-Win64.zip
+          34fce31cc427859c15dbb2e0b8e5cfc1360f9a472f6f4d3bf5527fe8413978b3  Amber-Lukas-0.2.60-Atualizar.exe
+          27f61e3cfe2a696f553d253806be0282cd944bd606335bf6afb99371044004cd  Amber-Lukas-0.2.60-Dados-Win64.zip
+          SUMS
+      - name: Publicar a versão do menu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notas.md <<'NOTES'
+          **Câmera em terceira pessoa**
+
+          Durante a missão, pressione **V** para alternar entre a primeira pessoa e a câmera sobre o ombro. A primeira pessoa continua sendo o modo inicial. A câmera se aproxima em espaços apertados.
+
+          **Atualização pelo menu**
+
+          - Na versão 0.2.59, clique em Atualizar jogo e autorize o Windows. O pacote incremental tem cerca de 323 kB.
+          - Nas versões 0.2.56 e 0.2.58, feche o aviso de restauração da versão anterior com OK, clique em Continuar no assistente e autorize novamente. O assistente baixa 72,4 MB.
+          - Se precisar reparar a instalação, feche o jogo e abra Amber-Lukas-0.2.60-Atualizar.exe. Não extraia os ZIPs manualmente.
+          - Para instalar em um computador novo, use o [instalador completo da 0.2.58](https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download/v0.2.58/Amber-Lukas-0.2.58-Instalador.exe) e atualize pelo menu.
+          NOTES
+          gh release create v0.2.60 --repo "$GITHUB_REPOSITORY" --target 13116b45f720a38029a5db0451e607ec8e426011 --title "Amber Lukas 0.2.60 • Câmera em terceira pessoa" --notes-file notas.md --latest dist/*
