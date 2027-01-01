@@ -1,0 +1,36 @@
+name: Conferir canal 0.2.60
+on:
+  push:
+    branches: [publish/camera-0.2.60]
+    paths: [.github/workflows/live60.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 7
+    steps:
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $dir=(Get-Location).Path
+          curl.exe -fsSL --retry 2 https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download/v0.2.59/Amber-Lukas-0.2.59-Dados-Win64.zip -o previous.zip
+          if((Get-FileHash previous.zip).Hash -ne '62762723a838730f5a88d15f91164c1c7d163b60838e893e1f92c74cf0bc7090'){throw 'digest'}
+          [IO.Compression.ZipFile]::ExtractToDirectory("$dir\previous.zip","$dir\game")
+          $type=[Reflection.Assembly]::LoadFile("$dir\game\AmberUpdate-0.2.59.exe").GetType('Updater')
+          for($i=0;$i -lt 20;$i++){
+            $m=$type::ReadChannel()
+            if($m.Version -eq "0.2.60"){break}
+            Start-Sleep -Seconds 15
+          }
+          if($m.Version -ne "0.2.60"){throw 'Channel stale'}
+          $flags=[Reflection.BindingFlags]'NonPublic,Static'
+          $response=$type.GetMethod('Open',$flags).Invoke($null,@($m.Link,$true))
+          $type::Download($response.GetResponseStream(),"$dir\incremental.zip",$m)
+          $response.Close()
+          $files=$type::Verify("$dir\incremental.zip","$dir\stage",$m)
+          $type::Install("$dir\game","$dir\stage","$dir\old",$files)
+          if((Get-Content "$dir\game\Amber.version") -ne '0.2.60'){throw 'version'}
+          Write-Host 'PASS installed 0.2.60 from public menu'
