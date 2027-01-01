@@ -1,0 +1,44 @@
+name: Amber live menu smoke test
+on:
+  push:
+    branches: [publish/amber-0.2.59]
+    paths: [.github/workflows/amber-live.yml]
+permissions:
+  contents: read
+jobs:
+  channel:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read live manifests using the two shipped clients
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $dir=(Get-Location).Path
+          $url="https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download"
+          $installed=@{'56'='53ed62a1a882085f0efb8c362505a2504a6d1746cb82756ab6dc4c98a3b7718e';'58'='e77388ab7852e98d07d01fadb8f0367ca7b98029c870eeef007932197e6e12ea'}
+          foreach($v in @('56','58')){
+            curl.exe -fsSL --retry 3 "$url/v0.2.$v/Amber-Lukas-0.2.$v-Instalador.exe" -o "base$v.exe"
+            if((Get-FileHash "base$v.exe").Hash -ne $installed[$v]){throw 'installer digest'}
+            $installer=[Reflection.Assembly]::LoadFile("$dir\base$v.exe")
+            $archive=$installer.GetManifestResourceStream("game.zip")
+            $z=[IO.Compression.ZipArchive]::new($archive)
+            $n="AmberUpdate-0.2.$v.exe"
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($z.GetEntry($n),"$dir\$n")
+            $z.Dispose()
+            $client=[Reflection.Assembly]::LoadFile("$dir\$n")
+            $type=$client.GetType('Updater')
+            $live=$type::ReadChannel()
+            $label=$type::Decide($live)
+            Write-Host "PUBLIC 0.2.$v $label" $live.Link $live.Hash $live.Size
+            if($label -ne 'new 0.2.59'){throw 'Old cache or metadata error'}
+            $flags=[Reflection.BindingFlags]'NonPublic,Static'
+            $response=$type.GetMethod('Open',$flags).Invoke($null,@($live.Link,$true))
+            $type::Download($response.GetResponseStream(),"$dir\$v.zip",$live)
+            $response.Close()
+            $files=$type::Verify("$dir\$v.zip","$dir\stage$v",$live)
+            if($files.Count -ne 4){throw 'Unexpected file list'}
+            Write-Host "PASS download and validation 0.2.$v"
+          }
