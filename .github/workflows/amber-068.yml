@@ -1,0 +1,32 @@
+name: Amber 0.2.68
+on:
+  push:
+    branches: ['publicar/0.2.68']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        working-directory: release/0.2.68
+        run: ./Verify.ps1
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          for n in {59..67}; do cp release/0.2.68/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.68-Win64.zip"; done
+          gh release create v0.2.68 out/* --target "$GITHUB_SHA" --title "Amber Lukas 0.2.68" --notes "Atualização pelo menu. Operação Resistência — silêncio da música do menu, retorno de foco, ajustes da barra de tarefas e reutilização de dados locais. Integração experimental com o processo separado do Last Resort. Requer cópia local." --latest=false
