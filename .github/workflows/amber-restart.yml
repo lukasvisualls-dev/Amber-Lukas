@@ -18,19 +18,24 @@ jobs:
           using System.Diagnostics;
           using System.Threading;
           public class RestartTest {
-            public static string Check(bool retain) {
+            public static string Check(int retain) {
               int pid;
               using (var child = Process.Start(new ProcessStartInfo("cmd.exe","/c ping.exe -n 3 127.0.0.1 > nul & exit 0"){UseShellExecute=false,CreateNoWindow=true})) pid=child.Id;
+              Thread.Sleep(300);
               using(var relay=Process.GetProcessById(pid)) {
-                var exe = relay.MainModule.FileName;
+                var exe = relay.MainModule;
                 if(relay.HasExited)throw new Exception("early exit");
-                if(retain)GC.KeepAlive(relay.Handle);
+                using(var second=Process.GetProcessById(pid)) {
+                  if(retain==2)GC.KeepAlive(second.Handle);
+                  if(retain==1)GC.KeepAlive(relay.Handle);
                 if(!relay.WaitForExit(15000))throw new Exception("timeout");
                 try{return "Exit code = "+relay.ExitCode;}
                 catch(Exception ex){return ex.Message;}
+                }
               }
             }
           }
           '@
-          Write-Host "Legacy:" ([RestartTest]::Check($false))
-          Write-Host "Retain process handle:" ([RestartTest]::Check($true))
+          Write-Host "Legacy:" ([RestartTest]::Check(0))
+          Write-Host "Retain process handle:" ([RestartTest]::Check(1))
+          Write-Host "Second reference:" ([RestartTest]::Check(2))
