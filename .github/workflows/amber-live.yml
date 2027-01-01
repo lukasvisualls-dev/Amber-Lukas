@@ -15,6 +15,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+          Add-Type -AssemblyName System.IO.Compression
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $dir=(Get-Location).Path
           $url="https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download"
@@ -30,7 +31,14 @@ jobs:
             $z.Dispose()
             $client=[Reflection.Assembly]::LoadFile("$dir\$n")
             $type=$client.GetType('Updater')
-            $live=$type::ReadChannel()
+            for($i=0;$i -lt 20;$i++){
+              try{
+                $live=$type::ReadChannel()
+                if($type::Decide($live) -eq 'new 0.2.59'){break}
+                Write-Host "Waiting for GitHub cache" $live.Version
+              }catch{Write-Host $_.Exception.GetBaseException().Message}
+              Start-Sleep -Seconds 15
+            }
             $label=$type::Decide($live)
             Write-Host "PUBLIC 0.2.$v $label" $live.Link $live.Hash $live.Size
             if($label -ne 'new 0.2.59'){throw 'Old cache or metadata error'}
