@@ -10,6 +10,11 @@ $assistant=[Reflection.Assembly]::LoadFile("$dir\dist\Amber-Lukas-0.2.59-Atualiz
 $migrate=$assistant.GetType('Migration')
 $testFiles=$assistant.GetType('InstalledFiles')
 function Assert-Amber($ok,$name) {if(!$ok){throw "Failed $name"};Write-Host "PASS $name"}
+foreach($i in 1..1024){
+  try{$null=$assistant.ManifestModule.ResolveMember(0x0a000000+$i)}
+  catch{if($_.Exception.GetBaseException() -is [System.ArgumentOutOfRangeException]){break};throw}
+}
+Write-Host "PASS .NET dependencies resolved"
 foreach($v in @('56','58')){
  Copy-Item -Path "$dir\base$v" -Destination $root -Recurse
  $old=[Reflection.Assembly]::LoadFile("$dir\base$v\AmberUpdate-0.2.$v.exe")
