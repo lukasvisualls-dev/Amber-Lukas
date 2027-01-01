@@ -1,0 +1,29 @@
+name: Publicar Amber Lukas 0.2.62
+on:
+  push:
+    branches: ['publicar/0.2.62']
+permissions:
+  contents: write
+concurrency: amber-lukas-062
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir instalador de base
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 --silent --show-error 'https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download/v0.2.58/Amber-Lukas-0.2.58-Instalador.exe' -o base.exe
+          echo 'e77388ab7852e98d07d01fadb8f0367ca7b98029c870eeef007932197e6e12ea  base.exe' | sha256sum -c -
+      - name: Preparar e validar instalador e atualização interna
+        if: hashFiles('release/0.2.62/publish.py') != ''
+        run: python3 release/0.2.62/publish.py
+      - name: Publicar versão verificada
+        if: hashFiles('out/Amber-Lukas-0.2.62-Instalador.exe') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.2.62 out/* --target "$GITHUB_SHA" --title "Amber Lukas 0.2.62 • Controles e equipes" --notes-file release/0.2.62/notes.md --latest
