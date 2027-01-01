@@ -1,28 +1,16 @@
-name: Amber 0.2.72 - Correção do áudio
+name: Amber 0.2.72 - Conferir canal do menu
 on:
   push:
     branches: ['publicar/0.2.72']
 permissions:
   contents: read
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: python3 release/0.2.72/pack.py > expected.json
-      - run: python3 release/0.2.72/publish.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-  download:
-    needs: release
+  menu:
     runs-on: windows-latest
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - shell: powershell
-        run: ./release/0.2.72/test.ps1
+        run: ./release/0.2.72/test.ps1 -Live
