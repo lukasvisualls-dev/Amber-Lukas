@@ -1,0 +1,33 @@
+name: Amber 0.2.76
+on:
+  push:
+    branches: ['publicar/0.2.76*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        working-directory: release/0.2.76
+        run: ./Verify.ps1
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          for n in {59..67}; do cp release/0.2.76/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.76-Win64.zip"; done
+          for n in 68 71 72 73 74 75; do cp release/0.2.76/partial.zip "out/Amber-Lukas-0.2.$n-para-0.2.76-Win64.zip"; done
+          gh release create v0.2.76 out/* --target "$GITHUB_SHA" --title "Amber Lukas 0.2.76" --notes "Operação Resistência 1 — Configurações permanece no Amber. Guia de teclas padrão, atalho de retomada editável, confirmação de checkpoint, opacidade e sons da pausa. Não remapeia os comandos da partida externa." --latest=false
