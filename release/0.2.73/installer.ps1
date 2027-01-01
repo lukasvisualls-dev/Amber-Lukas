@@ -1,13 +1,14 @@
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $dist='https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download'
+$scriptDir=$PSScriptRoot
 $dir=(New-Item -ItemType Directory -Path (Join-Path $pwd 'full-build')).FullName
 Push-Location $dir
 try {
     curl.exe -fsSL --retry 3 "$dist/v0.2.63/Amber-Lukas-0.2.63-Instalador.exe" -o base.exe
     if($LASTEXITCODE -or (Get-FileHash base.exe).Hash -ne '06e39898064e3048d2d90eacc1a969edc6a12e06ab059ca4a2f02948a285ad63'){throw 'base installer'}
     curl.exe -fsSL --retry 3 "$dist/v0.2.73/Amber-Lukas-0.2.63-para-0.2.73-Win64.zip" -o patch.zip
-    $manifest=Get-Content "$PSScriptRoot/earlier.txt"
+    $manifest=Get-Content "$scriptDir/earlier.txt"
     if ($LASTEXITCODE -or (Get-FileHash patch.zip).Hash -ne $manifest[3]) {throw 'tested patch'}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     Add-Type -AssemblyName System.IO.Compression
@@ -31,7 +32,8 @@ try {
     Expand-Archive ce.zip ce
     Copy-Item ce/lib/net40/Mono.Cecil.dll .
     $csc="$env:windir/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-    & $csc /nologo /r:Mono.Cecil.dll "$PSScriptRoot/RepackInstaller.cs"
+    Copy-Item "$scriptDir/RepackInstaller.cs" .
+    & $csc /nologo /r:Mono.Cecil.dll /out:RepackInstaller.exe RepackInstaller.cs
     if($LASTEXITCODE){throw 'installer builder'}
     $name='Amber-Lukas-0.2.73-Instalador.exe'
     & ./RepackInstaller.exe base.exe content.zip $name

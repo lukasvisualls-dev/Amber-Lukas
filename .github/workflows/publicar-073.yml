@@ -1,33 +1,20 @@
-name: Amber 0.2.73 - Controle de áudio unificado
+name: Amber 0.2.73 - Instalador completo e canal
 on:
   push:
     branches: ['publicar/0.2.73']
 permissions:
   contents: read
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: python3 release/0.2.73/pack.py > expected.json
-      - run: python3 release/0.2.73/publish.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-  download:
-    needs: release
+  menu:
     runs-on: windows-latest
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - shell: powershell
-        run: ./release/0.2.73/test.ps1
+        run: ./release/0.2.73/test.ps1 -Live
   full-installer:
-    needs: release
     runs-on: windows-latest
     timeout-minutes: 12
     permissions:
