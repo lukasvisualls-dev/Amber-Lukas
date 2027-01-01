@@ -1,0 +1,4 @@
+@echo off
+setlocal
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $root=Join-Path $env:LOCALAPPDATA 'AmberLukas\OperacaoResistencia\0.16'; $dir=Join-Path $root 'Windows'; $exe=Join-Path $dir 'GirlsFrontline_LastResort-0.16.exe'; if(!(Test-Path -LiteralPath $exe -PathType Leaf)){Write-Host 'Last Resort 0.16 nao encontrado na instalacao anterior.'; exit 1}; $link=Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Last Resort 0.16.lnk'; if(Test-Path -LiteralPath $link){Write-Host 'O atalho ja existe. Nenhum arquivo foi alterado.'; exit 0}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut($link); $s.TargetPath=$exe; $s.WorkingDirectory=$dir; $profileDir=Join-Path $root 'AmberProfile'; if(Test-Path -LiteralPath $profileDir -PathType Container){$s.Arguments='-UserDir='+[char]34+$profileDir+[char]34}; $s.Save(); Write-Host 'Atalho criado na area de trabalho.'"
+pause
