@@ -1,0 +1,18 @@
+name: Amber 0.2.66 - Integração com processo de teste
+on:
+  push:
+    branches: ['teste/modulo-066']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Importar, abrir e voltar ao Amber duas vezes
+        working-directory: qa
+        shell: powershell
+        run: ./qa.ps1
