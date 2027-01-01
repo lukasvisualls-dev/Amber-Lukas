@@ -1,0 +1,27 @@
+{
+  "CR.Player.dll": [
+    "AceShooter_Data/Managed/CR.Player.dll",
+    "83882f027f2a5445d43d5391378853f96ab30a2f68abf2c40d8d56765893444c"
+  ],
+  "resources.assets": [
+    "AceShooter_Data/resources.assets",
+    "0c460e87207b572842bef52e66c94c055bdb532568262b1a9062d057abfbf49b"
+  ],
+  "AmberUpdates.dll": [
+    "AceShooter_Data/Managed/AmberUpdates.dll",
+    "43a4a36c1ff5d60a46c21d18dea23ea0ef338ed01e2867fac543f7d17567eb55"
+  ],
+  "AmberUpdate-0.2.60.exe": [
+    "AmberUpdate-0.2.58.exe",
+    "d267420efcd1389494dfb3de8a258e8c0af35c7d3d166b558f5b27a2c829fdef"
+  ],
+  "Amber-Lukas-0.2.60-Atualizar.exe": [
+    "AmberUpdate-0.2.58.exe",
+    "34fce31cc427859c15dbb2e0b8e5cfc1360f9a472f6f4d3bf5527fe8413978b3"
+  ],
+  "AceShooter.exe": [
+    "",
+    "1269b7ce84aa802a02c79098fab7c7f6b934e01cc0345ab5b1b9917a4c68a889"
+  ],
+  "data": "27f61e3cfe2a696f553d253806be0282cd944bd606335bf6afb99371044004cd"
+}

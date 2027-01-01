@@ -1,0 +1,32 @@
+name: Amber 0.2.60 Windows
+on:
+  push:
+    branches: [publish/camera-0.2.60]
+    paths: ['prepare/**', '.github/workflows/amber-verify.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch original Windows installers
+        shell: pwsh
+        run: |
+          foreach($v in @('56','58')){
+            curl.exe -fsSL --retry 3 "https://github.com/lukasvisualls-dev/Amber-Lukas/releases/download/v0.2.$v/Amber-Lukas-0.2.$v-Instalador.exe" -o "base$v.exe"
+            if($LASTEXITCODE -ne 0){throw 'Installer download failed'}
+          }
+      - name: Verify source hashes and assemble update
+        run: python prepare/assemble.py
+      - name: Test Windows update, launcher, restore and repair
+        shell: powershell
+        run: .\prepare\test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amber-win64
+          path: dist/*
+          retention-days: 2
