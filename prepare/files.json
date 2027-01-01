@@ -1,0 +1,23 @@
+{
+  "resources.assets": [
+    "AceShooter_Data/resources.assets",
+    "0c460e87207b572842bef52e66c94c055bdb532568262b1a9062d057abfbf49b"
+  ],
+  "AmberUpdates.dll": [
+    "AceShooter_Data/Managed/AmberUpdates.dll",
+    "22fa99abb2de1678eb8723c6dc39de236f0f886cb8c06eaf05c7924ce79f4db0"
+  ],
+  "AmberUpdate-0.2.59.exe": [
+    "AmberUpdate-0.2.58.exe",
+    "a19b6ee60222a46dc268fdc1986fe3110252b11a4958c2f6a0b764921cd3239e"
+  ],
+  "Amber-Lukas-0.2.59-Atualizar.exe": [
+    "AmberUpdate-0.2.58.exe",
+    "ad3ba7c8d1af54ca86391cff8726a2f7fdf8bf2bad0a99033663ca307ed2d8af"
+  ],
+  "AceShooter.exe": [
+    "",
+    "8bcd252c215fa3c69dcef2c0fd18fff85610554b1751db1190089f66634553ef"
+  ],
+  "data": "2555a3a19f7e4f2cf77c223e90d67318cd15ff54da11e460857a483af546cedf"
+}
