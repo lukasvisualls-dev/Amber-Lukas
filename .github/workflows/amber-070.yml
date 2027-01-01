@@ -1,0 +1,32 @@
+name: Amber 0.2.70
+on:
+  push:
+    branches: ['publicar/0.2.70-b']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        working-directory: release/0.2.70
+        run: ./Verify.ps1
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          for n in {59..69}; do cp release/0.2.70/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.70-Win64.zip"; done
+          gh release create v0.2.70 out/* --target "$GITHUB_SHA" --title "Amber Lukas 0.2.70" --notes "Operação Resistência nativa do Amber. Defesa da recepção em três ondas, com quatro aliados e uma vida. Substitui o modo externo e não inclui a campanha Last Resort." --latest=false
