@@ -1,0 +1,26 @@
+name: Amber 0.2.87
+on:
+  push:
+    branches: ['publicar/0.2.87']
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'a8a68d420dfa655283906f9fbdfef972c794514ff252dcbb466caa076fb875b2  release/0.2.87/delta.zip' | sha256sum -c
+          echo '9e22f68ee98106d28fa961a999bc3beb7ee9e65deb18cb22c9ca338082a0390b  release/0.2.87/earlier.zip' | sha256sum -c
+          mkdir out
+          for n in {59..67}; do cp release/0.2.87/earlier.zip "out/Amber-Lukas-0.2.$n-para-0.2.87-Win64.zip"; done
+          for n in 68 {71..86}; do cp release/0.2.87/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.87-Win64.zip"; done
+          gh release create v0.2.87 --target "$GITHUB_SHA" --title 'Amber Lukas 0.2.87 • Eliminação 5×5' --notes-file release/0.2.87/NOTAS.md --latest=false out/*
+          test "$(gh release view v0.2.87 --json assets --jq '.assets | length')" = 26
