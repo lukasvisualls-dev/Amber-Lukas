@@ -1,0 +1,26 @@
+name: Amber 0.2.83 - Publicar atualização validada
+on:
+  push:
+    branches: ['publicar/0.2.83']
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '91e4ac92b2b4f83143cefb7d557883fa10327b666de7372c116db6d80c398fdd  release/0.2.83/delta.zip' | sha256sum -c
+          echo '74a62a6520678139cd8985e07374770a3a9f106412dc7d8d23331408fec9e098  release/0.2.83/earlier.zip' | sha256sum -c
+          mkdir -p out
+          for n in {59..67}; do cp release/0.2.83/earlier.zip "out/Amber-Lukas-0.2.$n-para-0.2.83-Win64.zip"; done
+          for n in 68 {71..82}; do cp release/0.2.83/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.83-Win64.zip"; done
+          gh release create v0.2.83 --target "$GITHUB_SHA" --title 'Amber Lukas 0.2.83 • Nomes de aliados próximos' --notes-file release/0.2.83/NOTAS.md out/*.zip
+          test "$(gh release view v0.2.83 --json assets --jq '.assets | length')" = 22
