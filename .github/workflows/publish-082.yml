@@ -1,0 +1,26 @@
+name: Amber 0.2.82 - Publicar atualização validada
+on:
+  push:
+    branches: ['publicar/0.2.82']
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'acc83798d2bb909ee1266ed958bf379bf6ddb57b656add5e0772e359f6320ca4  release/0.2.82/delta.zip' | sha256sum -c
+          echo 'c380f2b6ee1d2f4ff88e4cc68e4c0a159b333dc18b4a11c72308a22064997a4f  release/0.2.82/earlier.zip' | sha256sum -c
+          mkdir -p out
+          for n in {59..67}; do cp release/0.2.82/earlier.zip "out/Amber-Lukas-0.2.$n-para-0.2.82-Win64.zip"; done
+          for n in 68 {71..81}; do cp release/0.2.82/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.82-Win64.zip"; done
+          gh release create v0.2.82 --target "$GITHUB_SHA" --title 'Amber Lukas 0.2.82 • Granadas e eliminações' --notes-file release/0.2.82/NOTAS.md out/*.zip
+          test "$(gh release view v0.2.82 --json assets --jq '.assets | length')" = 21
