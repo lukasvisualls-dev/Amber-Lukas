@@ -1,0 +1,26 @@
+name: Amber 0.2.80
+on:
+  push:
+    branches: ['publicar/0.2.80']
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'c7759f2e57f6ec04b29e206d40ecce0773a63ed4f90079855d0c07ef4a130be3  release/0.2.80/delta.zip' | sha256sum -c
+          echo '35e9949f2fc451c2db9f366ac78484c60810c25d422dfb5cc62190d7f428783f  release/0.2.80/earlier.zip' | sha256sum -c
+          mkdir out
+          for n in {59..67}; do cp release/0.2.80/earlier.zip "out/Amber-Lukas-0.2.$n-para-0.2.80-Win64.zip"; done
+          for n in 68 {71..79}; do cp release/0.2.80/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.80-Win64.zip"; done
+          gh release create v0.2.80 --target "$GITHUB_SHA" --title 'Amber Lukas 0.2.80 • Mata-Mata em Equipe' --notes 'Na Recepção, os bots usam as escadas e a varanda, avançam pelos flancos e se protegem nas colunas. No 5 contra 5 e no 10 contra 10, você recebe três granadas de cada tipo por vida. Pressione G para equipar e alternar entre fragmentação, luz e fumaça. O clique esquerdo lança, o direito volta à arma. O indicador aparece acima da munição e troca de tipo quando o estoque acaba. Hordas mantém as regras anteriores. Instale pelo menu Atualizar jogo.' --latest=false out/*
+          test "$(gh release view v0.2.80 --json assets --jq '.assets | length')" = 19
