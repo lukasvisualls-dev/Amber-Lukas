@@ -1,0 +1,35 @@
+name: Amber 0.2.88
+on:
+  push:
+    branches: ['publicar/0.2.88']
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '66489b126985c38bd89327e6f50e0ff7480308f340924885ca0572f7392ae104  release/0.2.88/delta.zip' | sha256sum -c
+          echo '7f1dbcd3add7bf1c0c5cebbb5b392760881505921dff5458e99206814e34c250  release/0.2.88/earlier.zip' | sha256sum -c
+          mkdir out
+          for n in {59..67}; do cp release/0.2.88/earlier.zip "out/Amber-Lukas-0.2.$n-para-0.2.88-Win64.zip"; done
+          for n in 68 {71..87}; do cp release/0.2.88/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.88-Win64.zip"; done
+          gh release create v0.2.88 --target "$GITHUB_SHA" --title 'Amber Lukas 0.2.88 • Dust 2 • Eliminação 10×10' --notes-file release/0.2.88/NOTAS.md --latest=false out/*
+          test "$(gh release view v0.2.88 --json assets --jq '.assets | length')" = 27
+
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.2.88" --jq '.assets[] | [.name,.state,.digest] | @tsv' > assets.txt
+          for file in out/*; do
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            grep -Fqx "$(printf '%s\tuploaded\tsha256:%s' "$(basename "$file")" "$hash")" assets.txt
+          done
+          curl -fLsS --retry 4 "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.2.88/Amber-Lukas-0.2.87-para-0.2.88-Win64.zip" -o confirm.zip
+          cmp confirm.zip release/0.2.88/delta.zip
+          echo "AMBER_088_PUBLIC 27 digests verified and 0.2.87 download checked"
