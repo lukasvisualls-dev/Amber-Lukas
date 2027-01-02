@@ -1,0 +1,27 @@
+name: Amber 0.2.79
+on:
+  push:
+    branches: ['publicar/0.2.79']
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '1401a3665a8c180a9c33cf2cfef4f8b2e91ffb552ffd34b5675ac04f3a1f82a2  release/0.2.79/delta.zip' | sha256sum -c
+          echo '00ad4332f150f0b6733ae78e6cc2567ec2bee28f751284fd4aca05c4ae1ceb33  release/0.2.79/earlier.zip' | sha256sum -c
+          test "$(gh release view v0.2.79 --json isDraft --jq .isDraft)" = true
+          mkdir out
+          for n in {59..67}; do cp release/0.2.79/earlier.zip "out/Amber-Lukas-0.2.$n-para-0.2.79-Win64.zip"; done
+          for n in 68 {71..78}; do cp release/0.2.79/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.79-Win64.zip"; done
+          gh release upload v0.2.79 out/*
+          test "$(gh release view v0.2.79 --json assets --jq '.assets | length')" = 18
