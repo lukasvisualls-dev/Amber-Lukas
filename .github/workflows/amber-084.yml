@@ -1,0 +1,26 @@
+name: Amber 0.2.84
+on:
+  push:
+    branches: ['publicar/0.2.84']
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '854efef9ed578da9875a47e8675addfd71ed1e0ed74f7ae6671b71359dc9767d  release/0.2.84/delta.zip' | sha256sum -c
+          echo '54b72f05e0f03a3be84ad820920984f6df8202e57cb4f2ab6057c614b7a45dcd  release/0.2.84/earlier.zip' | sha256sum -c
+          mkdir out
+          for n in {59..67}; do cp release/0.2.84/earlier.zip "out/Amber-Lukas-0.2.$n-para-0.2.84-Win64.zip"; done
+          for n in 68 {71..83}; do cp release/0.2.84/delta.zip "out/Amber-Lukas-0.2.$n-para-0.2.84-Win64.zip"; done
+          gh release create v0.2.84 --target "$GITHUB_SHA" --title 'Amber Lukas 0.2.84 • Arremesso rápido e seleção de missões' --notes 'No Mata-Mata 5×5 e 10×10, pressione G para arremessar direto. A arma baixa e volta sem equipar a granada na mão. B alterna entre fragmentação, luz e fumaça. O indicador acima da munição mostra o estoque e pula os tipos esgotados. As cinco missões agora têm números e fundos próprios. Passe o mouse ou use o teclado para ver a recepção, a Doca 04 e o arquivo do 47º andar. Instale pelo menu Atualizar jogo.' --latest=false out/*
+          test "$(gh release view v0.2.84 --json assets --jq '.assets | length')" = 23
